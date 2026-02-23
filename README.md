@@ -6,6 +6,30 @@ This app now works as:
 
 When you start terminal mode, it shows API status and usage, then asks whether browser should be shown or hidden (default is hidden).
 
+## How This App Works
+
+This project automates the DeepSeek web chat flow and exposes it as:
+- A terminal chat app for interactive use
+- A local HTTP API you can call from your own app
+
+High-level flow:
+1. Logs in to `https://chat.deepseek.com/sign_in` using your credentials.
+2. Opens the chat UI in an automated browser session.
+3. Sends your query (and optional uploaded files).
+4. Waits for the assistant response.
+5. Returns response as terminal output or JSON API response, and saves result text to disk.
+
+## Browser Automation: Playwright (Not Selenium)
+
+This project uses **Playwright** for browser automation (Chromium), not Selenium.
+
+Why Playwright here:
+- More reliable modern web interaction for dynamic chat UIs.
+- Built-in headless/headed support.
+- Better control for file upload + input handling in one flow.
+
+In short, the browser is your transport layer to DeepSeek chat, and this tool wraps that flow into reusable CLI/API interfaces.
+
 ## 1) Install
 
 ```bash
@@ -113,3 +137,39 @@ Run-upload API params:
 - `result_dir` (string): optional, default `reuslta`
 - `result_file` (string): optional
 - `url` (string): optional
+
+## Why It Is Good For Chat + App Integration
+
+- Keeps one simple endpoint (`/run-upload`) for both plain queries and file-assisted queries.
+- Works locally, so you can prototype quickly without building a full browser bot yourself.
+- Easy to plug into:
+  - Web backends (Flask/FastAPI/Node)
+  - Internal tools
+  - Chat assistants that need file context
+
+## Integration Example (Your App -> This API)
+
+Call your local API from any service:
+
+```bash
+curl -X POST http://127.0.0.1:8010/run-upload \
+  -F "email=your-email@example.com" \
+  -F "password=your-password" \
+  -F "query=Summarize these notes" \
+  -F "files=@/path/to/notes.txt"
+```
+
+JSON response shape:
+
+```json
+{
+  "ok": true,
+  "result": {
+    "query": "Summarize these notes",
+    "response": "....",
+    "output_path": "reuslta/deepseek_result_YYYYMMDD_HHMMSS.txt",
+    "uploaded_files": ["notes.txt"],
+    "skipped_non_utf8_files": []
+  }
+}
+```
