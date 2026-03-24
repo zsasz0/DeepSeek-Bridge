@@ -36,6 +36,7 @@ In short, the browser is your transport layer to DeepSeek chat, and this tool wr
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+pip install playwright
 python -m playwright install chromium
 ```
 
